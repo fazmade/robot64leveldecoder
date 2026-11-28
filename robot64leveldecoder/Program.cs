@@ -13,6 +13,14 @@ namespace robot64leveldecoder
         static void Main(string[] args)
         {
             decoder = new decodesystem();
+            string[] convertdata = File.ReadAllLines(Path.Combine(Directory.GetCurrentDirectory(),"convertdata.txt"));
+            string[] ASSHOLE = convertdata[1].Split(' ');
+            decodesystem.coloredblockids = new uint[ASSHOLE.Length];
+            for (int i = 0; i < ASSHOLE.Length; i++)
+                decodesystem.coloredblockids[i] = decodesystem.decode2chars(ASSHOLE[i]);
+            decodesystem.noscalenames = convertdata[3].Split(' ');
+            decodesystem.scalednames = convertdata[5].Split(' ');
+            decodesystem.lessscalenames = convertdata[7].Split(' ');
             Console.WriteLine("HI");
             try
             {
@@ -22,12 +30,16 @@ namespace robot64leveldecoder
                     if (inputstr.Length == 0)
                         continue;
                     string[] inputspl = inputstr.Split(' ');
-                    string parameter = inputstr.Substring(inputspl[0].Length + 1);
+                    string parameter = string.Empty;
+                    if (inputspl.Length > 1)
+                        parameter = inputstr.Substring(inputspl[0].Length + 1);
                     Console.ForegroundColor = ConsoleColor.Cyan;
                     switch (inputspl[0])
                     {
                         case "loadcode":
                             currentloaded = decoder.decode_level(parameter);
+                            Console.WriteLine("decoded level probably");
+                            Console.WriteLine("amount of objects: " + currentloaded.levelobjects.Count);
                             break;
                         case "savetxt":
                             if (Path.GetExtension(parameter) != ".txt")
@@ -39,22 +51,21 @@ namespace robot64leveldecoder
                                 foreach (levelobject obg in currentloaded.levelobjects)
                                 {
                                     dabuilder.AppendLine("-");
-                                    dabuilder.AppendLine("objectid=" + obg.objectid);
-                                    dabuilder.AppendLine("posx=" + obg.posx);
-                                    dabuilder.AppendLine("posy=" + obg.posy);
-                                    dabuilder.AppendLine("posz=" + obg.posz);
-                                    dabuilder.AppendLine("scalex=" + obg.scalex);
-                                    dabuilder.AppendLine("scaley=" + obg.scaley);
-                                    dabuilder.AppendLine("scalez=" + obg.scalez);
-                                    dabuilder.AppendLine("rotx=" + obg.rotx);
-                                    dabuilder.AppendLine("roty=" + obg.roty);
-                                    dabuilder.AppendLine("rotz=" + obg.rotz);
-                                    dabuilder.AppendLine("settings=" + obg.settings);
+                                    dabuilder.Append(obg.gettxt());
                                 }
                                 if (!File.Exists(parameter))
                                     File.Create(parameter).Dispose();
                                 File.WriteAllText(parameter, dabuilder.ToString());
                             }
+                            break;
+                        case "d":
+                            Console.WriteLine(decodesystem.decode2chars(parameter));
+                            break;
+                        case "dc":
+                            Console.WriteLine(decodesystem.decodechar(parameter[0]));
+                            break;
+                        case "help":
+                            Console.WriteLine("comnand list:\nloadcode: load a rb64 level code\nsavetxt: save a loaded level in a text format\nd: decode a single number\ndc: decode a single digit");
                             break;
                     }
                     Console.ResetColor();
