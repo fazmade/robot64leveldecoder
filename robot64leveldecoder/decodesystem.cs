@@ -8,11 +8,10 @@ namespace robot64leveldecoder
     class decodesystem
     {
         private const string characterdigit = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-        private uint decodechar(char character) => (uint)characterdigit.IndexOf(character);
-        private char recodechar(uint num) => characterdigit[(int)num];
-        private uint decode2chars(string twocharacters) => (decodechar(twocharacters[0]) * 64) + decodechar(twocharacters[1]);
-        private string recode2chars(uint num) => characterdigit[(int)(num / 64)].ToString() + characterdigit[(int)(num % 64)];
-
+        public static uint decodechar(char character) => (uint)characterdigit.IndexOf(character);
+        public static char recodechar(uint num) => characterdigit[(int)num];
+        public static uint decode2chars(string twocharacters) => (decodechar(twocharacters[0]) * 64) + decodechar(twocharacters[1]);
+        public static string recode2chars(uint num) => characterdigit[(int)(num / 64)].ToString() + characterdigit[(int)(num % 64)];
         public a_level decode_level(string code)
         {
             a_level thelevel = new a_level();
@@ -22,7 +21,9 @@ namespace robot64leveldecoder
             {
                 string part = parts[i];
                 if (part != string.Empty)
-                    thelevel.levelobjects.Add(decode_lvlobj(part));
+                {
+
+                }
             }
             return thelevel;
         }
@@ -55,19 +56,45 @@ namespace robot64leveldecoder
         {
             basic,
             block,
-            basic_boolsetting
+            boolsetting,
+            liquid,
+            coloredblock,
+            triplenumsetting,
+            slideblock,
+            neoblock,
+            leafblock,
+            buildblock,
+            glassyblock,
+            teleporter,
+            honeycell,
+            npc,
+            brightblock
         }
-        public objecttype type;
+        public virtual objecttype type { get { return objecttype.basic; } }
         public uint objectid;
         public uint posx, posy, posz;
-        //public uint scalex, scaley, scalez;
-        //public uint rotx, roty, rotz;
-        //public string settings;
+        public virtual void decode(string code)
+        {
+            uint objid = decodesystem.decode2chars(code.Substring(0, 2));
+            objectid = objid;
+            posx = decodesystem.decode2chars(code.Substring(2, 2));
+            posy = decodesystem.decode2chars(code.Substring(4, 2));
+            posz = decodesystem.decode2chars(code.Substring(6, 2));
+        }
     }
     class levelblock : levelobject
     {
-        public objecttype type = objecttype.block;
+        public override objecttype type { get { return objecttype.block; } }
         public uint scalex, scaley, scalez;
+        public uint rotx, roty, rotz;
         public bool wallslide;
+        public override void decode(string code)
+        {
+            uint objid = decodesystem.decode2chars(code.Substring(0, 2));
+            objectid = objid;
+            posx = decodesystem.decode2chars(code.Substring(2, 2));
+            posy = decodesystem.decode2chars(code.Substring(4, 2));
+            posz = decodesystem.decode2chars(code.Substring(6, 2));
+        }
     }
 }
