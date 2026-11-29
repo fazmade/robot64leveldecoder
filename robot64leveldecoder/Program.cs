@@ -98,7 +98,9 @@ namespace robot64leveldecoder
                             Console.WriteLine(decodesystem.decodechar(parameter[0]));
                             break;
                         case "help":
-                            Console.WriteLine("comnand list:\nloadcode: load a rb64 level code\nsavetxt: save a loaded level in a text format\nd: decode a single number\ndc: decode a single digit");
+                            Console.WriteLine("comnand list:\ndecode: load a rb64 level code\ndecodetxt: load a rb64 level code from a text file\n" +
+                                "savepr6l: save a loaded level in the portable robot 64 level format\nd: decode a single number\ndc: decode a single digit\nverbose: toggle printing extra info\n" +
+                                "loadpr6l: load a portable robot 64 level file\nrecode: convert a level to a code\nrecodetxt: convert a level to a code and save it to a text file");
                             break;
                         case "verbose":
                             decodesystem.verbose = !decodesystem.verbose;
