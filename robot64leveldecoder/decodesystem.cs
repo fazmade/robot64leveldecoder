@@ -136,7 +136,8 @@ namespace robot64leveldecoder
         public string textual;
         public void decode(string code)
         {
-            Console.WriteLine(code);
+            if (decodesystem.verbose)
+                Console.WriteLine(code);
             objectid = decodesystem.decodenext2(ref code);
             if (decodesystem.verbose)
                 Console.WriteLine("position");
@@ -150,9 +151,9 @@ namespace robot64leveldecoder
             sclz = decodesystem.decodenext2(ref code);
             if (decodesystem.verbose)
                 Console.WriteLine("rot");
-            rotx = decodesystem.decodenext1(ref code);
-            roty = decodesystem.decodenext1(ref code);
-            rotz = decodesystem.decodenext1(ref code);
+            rotx = decodesystem.decodenext1(ref code) * 15;
+            roty = decodesystem.decodenext1(ref code) * 15;
+            rotz = decodesystem.decodenext1(ref code) * 15;
             if (decodesystem.verbose)
                 Console.WriteLine("opt");
             if (objectid == 0)
@@ -250,9 +251,9 @@ namespace robot64leveldecoder
             dabuilder.Append(decodesystem.recode2chars(sclx));
             dabuilder.Append(decodesystem.recode2chars(scly));
             dabuilder.Append(decodesystem.recode2chars(sclz));
-            dabuilder.Append(decodesystem.recodechar(rotx));
-            dabuilder.Append(decodesystem.recodechar(roty));
-            dabuilder.Append(decodesystem.recodechar(rotz));
+            dabuilder.Append(decodesystem.recodechar(rotx / 15));
+            dabuilder.Append(decodesystem.recodechar(roty / 15));
+            dabuilder.Append(decodesystem.recodechar(rotz / 15));
             switch (myoptype)
             {
                 case optiontype.noopt:
