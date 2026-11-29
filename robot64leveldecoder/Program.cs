@@ -63,12 +63,12 @@ namespace robot64leveldecoder
                     Console.ForegroundColor = ConsoleColor.Cyan;
                     switch (inputspl[0])
                     {
-                        case "loadcode":
+                        case "decode":
                             currentloaded = decodesystem.decode_level(parameter);
                             Console.WriteLine("decoded level probably");
                             Console.WriteLine("amount of objects: " + currentloaded.levelobjects.Count);
                             break;
-                        case "loadcodefromtxt":
+                        case "decodetxt":
                             if (!File.Exists(parameter))
                                 Console.WriteLine("file doesn't exist!");
                             else if (Path.GetExtension(parameter) != ".txt")
@@ -87,7 +87,7 @@ namespace robot64leveldecoder
                             {
                                 if (!File.Exists(parameter))
                                     File.Create(parameter).Dispose();
-                                File.WriteAllText(parameter, decodesystem.save_pr6l(currentloaded).ToString());
+                                File.WriteAllText(parameter, decodesystem.save_pr6l(currentloaded));
                                 Console.WriteLine("wrote data to " + Path.GetFileName(parameter));
                             }
                             break;
@@ -114,6 +114,20 @@ namespace robot64leveldecoder
                                 currentloaded = decodesystem.load_pr6l(File.ReadAllLines(parameter));
                                 Console.WriteLine("loaded level probably");
                                 Console.WriteLine("amount of objects: " + currentloaded.levelobjects.Count);
+                            }
+                            break;
+                        case "recode":
+                            Console.WriteLine(decodesystem.recode_level(currentloaded));
+                            break;
+                        case "recodetxt":
+                            if (Path.GetExtension(parameter) != ".txt")
+                                Console.WriteLine("not a txt file!");
+                            else
+                            {
+                                if (!File.Exists(parameter))
+                                    File.Create(parameter).Dispose();
+                                File.WriteAllText(parameter, decodesystem.recode_level(currentloaded));
+                                Console.WriteLine("wrote data to " + Path.GetFileName(parameter));
                             }
                             break;
                     }
