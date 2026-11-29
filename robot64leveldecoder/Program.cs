@@ -9,10 +9,10 @@ namespace robot64leveldecoder
     internal class Program
     {
         private static a_level currentloaded;
-        private static decodesystem decoder;
+        //private static decodesystem decoder;
         static void Main(string[] args)
         {
-            decoder = new decodesystem();
+            //decoder = new decodesystem();
             string[] convertdata = File.ReadAllLines(Path.Combine(Directory.GetCurrentDirectory(),"convertdata.txt"));
             string[] ASSHOLE = convertdata[1].Split(' ');
             decodesystem.coloredblockids = new uint[ASSHOLE.Length];
@@ -20,7 +20,7 @@ namespace robot64leveldecoder
                 decodesystem.coloredblockids[i] = decodesystem.decode2chars(ASSHOLE[i]);
             decodesystem.noscalenames = convertdata[3].Split(' ');
             decodesystem.scalednames = convertdata[5].Split(' ');
-            decodesystem.lessscalenames = convertdata[7].Split(' ');
+            decodesystem.noscale2names = convertdata[7].Split(' ');
             Console.WriteLine("HI");
             try
             {
@@ -37,7 +37,7 @@ namespace robot64leveldecoder
                     switch (inputspl[0])
                     {
                         case "loadcode":
-                            currentloaded = decoder.decode_level(parameter);
+                            currentloaded = decodesystem.decode_level(parameter);
                             Console.WriteLine("decoded level probably");
                             Console.WriteLine("amount of objects: " + currentloaded.levelobjects.Count);
                             break;
@@ -56,6 +56,7 @@ namespace robot64leveldecoder
                                 if (!File.Exists(parameter))
                                     File.Create(parameter).Dispose();
                                 File.WriteAllText(parameter, dabuilder.ToString());
+                                Console.WriteLine("wrote data to " + Path.GetFileName(parameter));
                             }
                             break;
                         case "d":
@@ -66,6 +67,10 @@ namespace robot64leveldecoder
                             break;
                         case "help":
                             Console.WriteLine("comnand list:\nloadcode: load a rb64 level code\nsavetxt: save a loaded level in a text format\nd: decode a single number\ndc: decode a single digit");
+                            break;
+                        case "verbose":
+                            decodesystem.verbose = !decodesystem.verbose;
+                            Console.WriteLine("print extra information: " + decodesystem.verbose);
                             break;
                     }
                     Console.ResetColor();
