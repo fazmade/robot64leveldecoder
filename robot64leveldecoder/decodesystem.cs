@@ -445,16 +445,64 @@ namespace robot64leveldecoder
             //booleans
             else if (line.StartsWith("boolsetting="))
                 boolsetting = line.Substring(12) == "yeah";
+            else if (line.StartsWith("transparent="))
+                boolsetting = line.Substring(12) == "yeah";
+            else if (line.StartsWith("cantwslide="))
+                boolsetting = line.Substring(11) == "yeah";
+            else if (line.StartsWith("killsguards="))
+                boolsetting = line.Substring(12) == "yeah";
+            else if (line.StartsWith("spins="))
+                boolsetting = line.Substring(6) == "yeah";
+            else if (line.StartsWith("slammable="))
+                boolsetting = line.Substring(10) == "yeah";
+            else if (line.StartsWith("entrance="))
+                boolsetting = line.Substring(9) == "yeah";
+
             else if (line.StartsWith("boolsetting2="))
                 boolsetting2 = line.Substring(13) == "yeah";
+            else if (line.StartsWith("outline="))
+                boolsetting2 = line.Substring(8) == "yeah";
+            else if (line.StartsWith("bushcolor="))
+                boolsetting2 = line.Substring(10) == "yeah";
+            else if (line.StartsWith("darkercolor="))
+                boolsetting2 = line.Substring(12) == "yeah";
+            else if (line.StartsWith("slammable2="))
+                boolsetting = line.Substring(11) == "yeah";
+            else if (line.StartsWith("emitslight="))
+                boolsetting = line.Substring(11) == "yeah";
+
             else if (line.StartsWith("boolsetting3="))
                 boolsetting3 = line.Substring(13) == "yeah";
+            else if (line.StartsWith("voidsout="))
+                boolsetting3 = line.Substring(9) == "yeah";
             //numerical settings
             else if (line.StartsWith("numsetA="))
                 numsetA = int.Parse(line.Substring(8));
+            else if (line.StartsWith("colorR="))
+                numsetA = int.Parse(line.Substring(7));
+            else if (line.StartsWith("currentX="))
+                numsetA = int.Parse(line.Substring(9));
+            else if (line.StartsWith("offsetX="))
+                numsetA = int.Parse(line.Substring(8));
+            else if (line.StartsWith("teleportid="))
+                numsetA = int.Parse(line.Substring(11));
+
             else if (line.StartsWith("numsetB="))
                 numsetB = int.Parse(line.Substring(8));
+            else if (line.StartsWith("colorG="))
+                numsetB = int.Parse(line.Substring(7));
+            else if (line.StartsWith("currentY="))
+                numsetB = int.Parse(line.Substring(9));
+            else if (line.StartsWith("offsetY="))
+                numsetB = int.Parse(line.Substring(8));
+
             else if (line.StartsWith("numsetC="))
+                numsetC = int.Parse(line.Substring(8));
+            else if (line.StartsWith("colorB="))
+                numsetC = int.Parse(line.Substring(7));
+            else if (line.StartsWith("currentZ="))
+                numsetC = int.Parse(line.Substring(9));
+            else if (line.StartsWith("offsetZ="))
                 numsetC = int.Parse(line.Substring(8));
             //text
             else if (line.StartsWith("text="))
