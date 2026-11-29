@@ -14,13 +14,40 @@ namespace robot64leveldecoder
         {
             //decoder = new decodesystem();
             string[] convertdata = File.ReadAllLines(Path.Combine(Directory.GetCurrentDirectory(),"convertdata.txt"));
-            string[] ASSHOLE = convertdata[1].Split(' ');
-            decodesystem.coloredblockids = new uint[ASSHOLE.Length];
-            for (int i = 0; i < ASSHOLE.Length; i++)
-                decodesystem.coloredblockids[i] = decodesystem.decode2chars(ASSHOLE[i]);
-            decodesystem.noscalenames = convertdata[3].Split(' ');
-            decodesystem.scalednames = convertdata[5].Split(' ');
-            decodesystem.noscale2names = convertdata[7].Split(' ');
+            decodesystem.noscalenames = convertdata[1].Split(' ');
+            decodesystem.scalednames = convertdata[3].Split(' ');
+            decodesystem.noscale2names = convertdata[5].Split(' ');
+
+            string[] ASSHOLE;
+            //aaaaa this is proabbly stupid.
+            decodesystem.noscaletypes = new levelobject.optiontype[decodesystem.noscalenames.Length];
+            for (int i = 0; i < decodesystem.noscalenames.Length; i++)
+                decodesystem.noscaletypes[i] = levelobject.optiontype.noopt;
+            ASSHOLE = convertdata[7].Split(' ');
+            foreach (string item in ASSHOLE)
+            {
+                string[] splat = item.Split('|');
+                decodesystem.noscaletypes[int.Parse(splat[0])] = (levelobject.optiontype)Array.IndexOf(levelobject.optiontypenames, splat[1]);
+            }
+            decodesystem.scaledtypes = new levelobject.optiontype[decodesystem.scalednames.Length];
+            for (int i = 0; i < decodesystem.scalednames.Length; i++)
+                decodesystem.scaledtypes[i] = levelobject.optiontype.abool;
+            ASSHOLE = convertdata[9].Split(' ');
+            foreach (string item in ASSHOLE)
+            {
+                string[] splat = item.Split('|');
+                decodesystem.scaledtypes[int.Parse(splat[0])] = (levelobject.optiontype)Array.IndexOf(levelobject.optiontypenames, splat[1]);
+            }
+            decodesystem.noscale2types = new levelobject.optiontype[decodesystem.noscale2names.Length];
+            for (int i = 0; i < decodesystem.noscale2names.Length; i++)
+                decodesystem.noscale2types[i] = levelobject.optiontype.noopt;
+            ASSHOLE = convertdata[11].Split(' ');
+            foreach (string item in ASSHOLE)
+            {
+                string[] splat = item.Split('|');
+                decodesystem.noscale2types[int.Parse(splat[0])] = (levelobject.optiontype)Array.IndexOf(levelobject.optiontypenames, splat[1]);
+            }
+
             Console.WriteLine("HI");
             try
             {
@@ -41,21 +68,26 @@ namespace robot64leveldecoder
                             Console.WriteLine("decoded level probably");
                             Console.WriteLine("amount of objects: " + currentloaded.levelobjects.Count);
                             break;
-                        case "savetxt":
-                            if (Path.GetExtension(parameter) != ".txt")
+                        case "loadcodefromtxt":
+                            if (!File.Exists(parameter))
+                                Console.WriteLine("file doesn't exist!");
+                            else if (Path.GetExtension(parameter) != ".txt")
                                 Console.WriteLine("not a txt file!");
                             else
                             {
-                                StringBuilder dabuilder = new StringBuilder();
-                                dabuilder.AppendLine("theme=" + currentloaded.skyboxid);
-                                foreach (levelobject obg in currentloaded.levelobjects)
-                                {
-                                    dabuilder.AppendLine("-");
-                                    dabuilder.Append(obg.gettxt());
-                                }
+                                currentloaded = decodesystem.decode_level(File.ReadAllText(parameter));
+                                Console.WriteLine("decoded level probably");
+                                Console.WriteLine("amount of objects: " + currentloaded.levelobjects.Count);
+                            }
+                            break;
+                        case "savepr6l":
+                            if (Path.GetExtension(parameter) != ".pr6l")
+                                Console.WriteLine("not a pr6l file!");
+                            else
+                            {
                                 if (!File.Exists(parameter))
                                     File.Create(parameter).Dispose();
-                                File.WriteAllText(parameter, dabuilder.ToString());
+                                File.WriteAllText(parameter, decodesystem.save_pr6l(currentloaded).ToString());
                                 Console.WriteLine("wrote data to " + Path.GetFileName(parameter));
                             }
                             break;
@@ -71,6 +103,18 @@ namespace robot64leveldecoder
                         case "verbose":
                             decodesystem.verbose = !decodesystem.verbose;
                             Console.WriteLine("print extra information: " + decodesystem.verbose);
+                            break;
+                        case "loadpr6l":
+                            if (!File.Exists(parameter))
+                                Console.WriteLine("file doesn't exist!");
+                            else if (Path.GetExtension(parameter) != ".pr6l")
+                                Console.WriteLine("not a pr6l file!");
+                            else
+                            {
+                                currentloaded = decodesystem.load_pr6l(File.ReadAllLines(parameter));
+                                Console.WriteLine("loaded level probably");
+                                Console.WriteLine("amount of objects: " + currentloaded.levelobjects.Count);
+                            }
                             break;
                     }
                     Console.ResetColor();

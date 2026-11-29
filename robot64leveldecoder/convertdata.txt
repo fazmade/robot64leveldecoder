@@ -1,8 +1,12 @@
-﻿colored + wj OR liquid ids
-AE AF AL AM AT AV AX AZ Aa Ab
-noscale names
+﻿noscale names
 NUOTHING!!!FUCK spawn icecream candy soap pole jetpack skateboard egg battery box pot plant crayon door island bigisland oaktree shaggle pinetree guard streetlight flamethrower ice mushroom beehive snoder bee eggytree cactus hermitgloobe brentro hardbox twizzler swedishfish deadtree sheldonsign rabboy resident heckboy armydude "J;?{%Q  log dipstick teleporter plug cloud bush smallflower icicle
 scaled names
 NOSCALE NOSCALE2 block lava water metalblock grate turtleblock heckblock slippyblock neoblock candyblock labblock snow honeycomb honey eggyblock dustyblock brightblock road building grapesoda desertblock woodblock carpetblock tileblock checkerblock stairblock chocoblock starryblock rockblock glassyblock happyblock barkblock leafblock smoothblock shopblock buildblock honeycell gravitysphere gravityinvertedsphere gravitycylinder gravityinvertedcylinder gravityflip gravitycustom
-noscale2
+noscale2 names
 NUOTHING!!!FUCK planet NUOTHING!!!FUCK roller metalroller flower fan NUOTHING!!!FUCK platform pushbox cog honeyswing fourplatforms tippingplatform chompindude
+noscale types
+3|abool 15|abool 16|abool 29|abool 5|triplenum 13|triplenum 36|npc 37|npc 38|npc 39|npc 40|npc 41|npc 44|tele
+scaled types
+9|doubool 34|doubool 37|doubool 38|doubool 10|triplenum_doubool 31|triplenum_doubool 18|triplenum_doubool 15|noopt 39|noopt 40|noopt 41|noopt 42|noopt 43|noopt 44|noopt 4|offset_bool 5|triplenum_bool 11|triplenum_bool 12|triplenum_bool 19|triplenum_bool 21|offset_bool 23|triplenum_bool 25|triplenum_bool 26|triplenum_bool 27|triplenum_bool
+noscale2 types
+4|triplenum 8|offset 14|offset

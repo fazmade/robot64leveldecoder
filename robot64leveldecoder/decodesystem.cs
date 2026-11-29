@@ -34,10 +34,12 @@ namespace robot64leveldecoder
             return decoded;
         }
         public static string recode2chars(uint num) => characterdigit[(int)(num / 64)].ToString() + characterdigit[(int)(num % 64)];
-        public static uint[] coloredblockids; //i don't feel like converting all of these manually so they're in convertdata.txt
         public static string[] noscalenames;
         public static string[] scalednames;
         public static string[] noscale2names;
+        public static levelobject.optiontype[] noscaletypes;
+        public static levelobject.optiontype[] scaledtypes;
+        public static levelobject.optiontype[] noscale2types;
         public static bool verbose = false;
         public static a_level decode_level(string code)
         {
@@ -56,6 +58,37 @@ namespace robot64leveldecoder
             }
             return thelevel;
         }
+        public static string save_pr6l(a_level thelevel)
+        {
+            StringBuilder dabuilder = new StringBuilder();
+            dabuilder.AppendLine("theme=" + thelevel.skyboxid);
+            foreach (levelobject obg in thelevel.levelobjects)
+            {
+                dabuilder.AppendLine("-");
+                dabuilder.Append(obg.savetxt());
+            }
+            return dabuilder.ToString();
+        }
+        public static a_level load_pr6l(string[] filelines)
+        {
+            a_level thelevel = new a_level();
+            thelevel.skyboxid = uint.Parse(filelines[0].Substring(6));
+
+            levelobject newobject = null;
+            for (int i = 1; i < filelines.Length; i++)
+            {
+                if (filelines[i] == "-")
+                {
+                    if (newobject != null)
+                        thelevel.levelobjects.Add(newobject);
+                    newobject = new levelobject();
+                }
+                else if (newobject != null)
+                    newobject.loadtxtparameter(filelines[i]);
+            }
+            thelevel.levelobjects.Add(newobject);
+            return thelevel;
+        }
     }
     class a_level
     {
@@ -67,15 +100,18 @@ namespace robot64leveldecoder
         public enum optiontype
         {
             noopt,
-            abool,
+            abool, //blocks
             triplenum,
             npc,
             tele,
             doubool,
             triplenum_doubool,
             triplenum_tripool,
-            triplenum_bool
+            triplenum_bool, //colorey block
+            offset,
+            offset_bool //liquiod
         }
+        public static string[] optiontypenames = { "noopt", "abool", "triplenum", "npc", "tele", "doubool", "triplenum_doubool", "triplenum_tripool", "triplenum_bool", "offset", "offset_bool" };
         public string objectname;
         public uint objectid;
         public optiontype myoptype;
@@ -83,7 +119,7 @@ namespace robot64leveldecoder
         public uint sclx, scly, sclz;
         public uint rotx, roty, rotz;
         public bool boolsetting, boolsetting2, boolsetting3;
-        public uint numsetA, numsetB, numsetC;
+        public int numsetA, numsetB, numsetC;
         public string textual;
         public void decode(string code)
         {
@@ -106,85 +142,21 @@ namespace robot64leveldecoder
             rotz = decodesystem.decodenext1(ref code);
             if (decodesystem.verbose)
                 Console.WriteLine("opt");
-            switch (objectid)
-            {
-                case 0:
-                    switch (sclx)
-                    {
-                        case 3: //AD = candy
-                        case 15: //AP = island
-                        case 16: //AQ = big island
-                        case 29: //Ad = cactus
-                            myoptype = optiontype.abool;
-                            break;
-                        case 5: //AF = pole
-                        case 13: //AN = crayon
-                            myoptype = optiontype.triplenum;
-                            break;
-                        case 36: //Ak = sheldon sign
-                        case 37:
-                        case 38:
-                        case 39:
-                        case 40:
-                        case 41: //Ap = "J;?{%Q
-                            myoptype = optiontype.npc;
-                            break;
-                        case 44: //As = teleporter
-                            myoptype = optiontype.tele;
-                            break;
-                        default:
-                            myoptype = optiontype.noopt;
-                            break;
-                    }
-                    break;
-                case 1:
-                    switch (sclx)
-                    {
-                        case 4: //AE = metal roller
-                        case 8: //AI = platform
-                        case 14: //AO = chompin dude
-                            myoptype = optiontype.triplenum;
-                            break;
-                        default:
-                            myoptype = optiontype.noopt;
-                            break;
-                    }
-                    break;
-                case 9: //AJ = slippy block
-                case 34: //Ai = leaf block
-                case 37: //Al = build block
-                case 38: //Am = honey block
-                    myoptype = optiontype.doubool;
-                    break;
-                case 10: //AK = neo block
-                case 31: //Af = glassy block
-                    myoptype = optiontype.triplenum_doubool;
-                    break;
-                case 18: //AS = bright block
-                    myoptype = optiontype.triplenum_tripool;
-                    break;
-                case 15: //AP = honey
-                case 39: //An = gravity sphere
-                case 40:
-                case 41:
-                case 42:
-                case 43:
-                case 44: //An = gravity custom
-                    myoptype = optiontype.noopt;
-                    break;
-                default: //blocks
-                    if (decodesystem.coloredblockids.Contains(objectid))
-                        myoptype = optiontype.triplenum_bool;
-                    else
-                        myoptype = optiontype.abool;
-                    break;
-            }
             if (objectid == 0)
+            {
+                myoptype = decodesystem.noscaletypes[sclx];
                 objectname = decodesystem.noscalenames[sclx];
+            }
             else if (objectid == 1)
+            {
+                myoptype = decodesystem.noscale2types[sclx];
                 objectname = decodesystem.noscale2names[sclx];
+            }
             else
+            {
+                myoptype = decodesystem.scaledtypes[objectid];
                 objectname = decodesystem.scalednames[objectid];
+            }
             switch (myoptype)
             {
                 case optiontype.noopt:
@@ -193,46 +165,69 @@ namespace robot64leveldecoder
                     boolsetting = decodesystem.decodenext2(ref code) != 0;
                     break;
                 case optiontype.triplenum:
-                    numsetA = decodesystem.decodenext2(ref code);
-                    numsetB = decodesystem.decodenext2(ref code);
-                    numsetC = decodesystem.decodenext2(ref code);
+                    numsetA = (int)decodesystem.decodenext2(ref code);
+                    numsetB = (int)decodesystem.decodenext2(ref code);
+                    numsetC = (int)decodesystem.decodenext2(ref code);
                     break;
                 case optiontype.npc:
                     textual = code;
                     break;
                 case optiontype.tele:
                     boolsetting = decodesystem.decodenext2(ref code) != 0;
-                    numsetA = decodesystem.decodenext2(ref code);
+                    numsetA = (int)decodesystem.decodenext2(ref code);
                     break;
                 case optiontype.doubool:
                     boolsetting = decodesystem.decodenext2(ref code) != 0;
                     boolsetting2 = decodesystem.decodenext2(ref code) != 0;
                     break;
                 case optiontype.triplenum_doubool:
-                    numsetA = decodesystem.decodenext2(ref code);
-                    numsetB = decodesystem.decodenext2(ref code);
-                    numsetC = decodesystem.decodenext2(ref code);
+                    numsetA = (int)decodesystem.decodenext2(ref code);
+                    numsetB = (int)decodesystem.decodenext2(ref code);
+                    numsetC = (int)decodesystem.decodenext2(ref code);
                     boolsetting = decodesystem.decodenext2(ref code) != 0;
                     boolsetting2 = decodesystem.decodenext2(ref code) != 0;
                     break;
                 case optiontype.triplenum_tripool:
-                    numsetA = decodesystem.decodenext2(ref code);
-                    numsetB = decodesystem.decodenext2(ref code);
-                    numsetC = decodesystem.decodenext2(ref code);
+                    numsetA = (int)decodesystem.decodenext2(ref code);
+                    numsetB = (int)decodesystem.decodenext2(ref code);
+                    numsetC = (int)decodesystem.decodenext2(ref code);
                     boolsetting = decodesystem.decodenext2(ref code) != 0;
                     boolsetting2 = decodesystem.decodenext2(ref code) != 0;
                     boolsetting3 = decodesystem.decodenext2(ref code) != 0;
                     break;
                 case optiontype.triplenum_bool:
-                    numsetA = decodesystem.decodenext2(ref code);
-                    numsetB = decodesystem.decodenext2(ref code);
-                    numsetC = decodesystem.decodenext2(ref code);
+                    numsetA = (int)decodesystem.decodenext2(ref code);
+                    numsetB = (int)decodesystem.decodenext2(ref code);
+                    numsetC = (int)decodesystem.decodenext2(ref code);
+                    boolsetting = decodesystem.decodenext2(ref code) != 0;
+                    break;
+                case optiontype.offset:
+                    numsetA = (int)decodesystem.decodenext2(ref code);
+                    if (numsetA > 100)
+                        numsetA = -(numsetA - 100);
+                    numsetB = (int)decodesystem.decodenext2(ref code);
+                    if (numsetB > 100)
+                        numsetB = -(numsetB - 100);
+                    numsetC = (int)decodesystem.decodenext2(ref code);
+                    if (numsetC > 100)
+                        numsetC = -(numsetC - 100);
+                    break;
+                case optiontype.offset_bool:
+                    numsetA = (int)decodesystem.decodenext2(ref code);
+                    if (numsetA > 100)
+                        numsetA = -(numsetA - 100);
+                    numsetB = (int)decodesystem.decodenext2(ref code);
+                    if (numsetB > 100)
+                        numsetB = -(numsetB - 100);
+                    numsetC = (int)decodesystem.decodenext2(ref code);
+                    if (numsetC > 100)
+                        numsetC = -(numsetC - 100);
                     boolsetting = decodesystem.decodenext2(ref code) != 0;
                     break;
             }
             //aaaa
         }
-        public string gettxt()
+        public string savetxt()
         {
             StringBuilder dabuilder = new StringBuilder();
             dabuilder.AppendLine("object=" + objectname);
@@ -253,47 +248,111 @@ namespace robot64leveldecoder
                 case optiontype.noopt:
                     break;
                 case optiontype.abool:
-                    dabuilder.AppendLine("boolsetting=" + boolsetting);
+                    dabuilder.AppendLine("boolsetting=" + (boolsetting ? "yeah" : "nope"));
                     break;
                 case optiontype.triplenum:
+                case optiontype.offset:
                     dabuilder.AppendLine("numsetA=" + numsetA);
                     dabuilder.AppendLine("numsetB=" + numsetB);
-                    dabuilder.AppendLine("numsetB=" + numsetB);
+                    dabuilder.AppendLine("numsetC=" + numsetC);
                     break;
                 case optiontype.npc:
                     dabuilder.AppendLine("text=" + textual);
                     break;
                 case optiontype.tele:
-                    dabuilder.AppendLine("boolsetting=" + boolsetting);
+                    dabuilder.AppendLine("boolsetting=" + (boolsetting ? "yeah" : "nope"));
                     dabuilder.AppendLine("numsetA=" + numsetA);
                     break;
                 case optiontype.doubool:
-                    dabuilder.AppendLine("boolsetting=" + boolsetting);
-                    dabuilder.AppendLine("boolsetting2=" + boolsetting2);
+                    dabuilder.AppendLine("boolsetting=" + (boolsetting ? "yeah" : "nope"));
+                    dabuilder.AppendLine("boolsetting2=" + (boolsetting2 ? "yeah" : "nope"));
                     break;
                 case optiontype.triplenum_doubool:
                     dabuilder.AppendLine("numsetA=" + numsetA);
                     dabuilder.AppendLine("numsetB=" + numsetB);
-                    dabuilder.AppendLine("numsetB=" + numsetB);
-                    dabuilder.AppendLine("boolsetting=" + boolsetting);
-                    dabuilder.AppendLine("boolsetting2=" + boolsetting2);
+                    dabuilder.AppendLine("numsetC=" + numsetC);
+                    dabuilder.AppendLine("boolsetting=" + (boolsetting ? "yeah" : "nope"));
+                    dabuilder.AppendLine("boolsetting2=" + (boolsetting2 ? "yeah" : "nope"));
                     break;
                 case optiontype.triplenum_tripool:
                     dabuilder.AppendLine("numsetA=" + numsetA);
                     dabuilder.AppendLine("numsetB=" + numsetB);
-                    dabuilder.AppendLine("numsetB=" + numsetB);
-                    dabuilder.AppendLine("boolsetting=" + boolsetting);
-                    dabuilder.AppendLine("boolsetting2=" + boolsetting2);
-                    dabuilder.AppendLine("boolsetting3=" + boolsetting3);
+                    dabuilder.AppendLine("numsetC=" + numsetC);
+                    dabuilder.AppendLine("boolsetting=" + (boolsetting ? "yeah" : "nope"));
+                    dabuilder.AppendLine("boolsetting2=" + (boolsetting2 ? "yeah" : "nope"));
+                    dabuilder.AppendLine("boolsetting3=" + (boolsetting3 ? "yeah" : "nope"));
                     break;
                 case optiontype.triplenum_bool:
+                case optiontype.offset_bool:
                     dabuilder.AppendLine("numsetA=" + numsetA);
                     dabuilder.AppendLine("numsetB=" + numsetB);
-                    dabuilder.AppendLine("numsetB=" + numsetB);
-                    dabuilder.AppendLine("boolsetting=" + boolsetting);
+                    dabuilder.AppendLine("numsetC=" + numsetC);
+                    dabuilder.AppendLine("boolsetting=" + (boolsetting ? "yeah" : "nope"));
                     break;
             }
             return dabuilder.ToString();
+        }
+        public void loadtxtparameter(string line)
+        {
+            if (line.StartsWith("object="))
+            {
+                objectname = line.Substring(7);
+                if (decodesystem.noscalenames.Contains(objectname))
+                {
+                    objectid = 0;
+                    myoptype = decodesystem.noscaletypes[Array.IndexOf(decodesystem.noscalenames, objectname)];
+                }
+                else if (decodesystem.scalednames.Contains(objectname))
+                {
+                    objectid = (uint)Array.IndexOf(decodesystem.scalednames, objectname);
+                    myoptype = decodesystem.scaledtypes[objectid];
+                }
+                else if (decodesystem.noscale2names.Contains(objectname))
+                {
+                    objectid = 1;
+                    myoptype = decodesystem.noscale2types[Array.IndexOf(decodesystem.noscale2names, objectname)];
+                }
+            }
+            //position
+            else if (line.StartsWith("posx="))
+                posx = int.Parse(line.Substring(5));
+            else if (line.StartsWith("posy="))
+                posy = int.Parse(line.Substring(5));
+            else if (line.StartsWith("posz="))
+                posz = int.Parse(line.Substring(5));
+            //scale
+            else if (line.StartsWith("sclx="))
+                sclx = uint.Parse(line.Substring(5));
+            else if (line.StartsWith("scly="))
+                scly = uint.Parse(line.Substring(5));
+            else if (line.StartsWith("sclz="))
+                sclz = uint.Parse(line.Substring(5));
+            //rotation
+            else if (line.StartsWith("rotx="))
+                rotx = uint.Parse(line.Substring(5));
+            else if (line.StartsWith("roty="))
+                roty = uint.Parse(line.Substring(5));
+            else if (line.StartsWith("rotz="))
+                rotz = uint.Parse(line.Substring(5));
+            //booleans
+            else if (line.StartsWith("boolsetting="))
+                boolsetting = line.Substring(12) == "yeah";
+            else if (line.StartsWith("boolsetting2="))
+                boolsetting2 = line.Substring(13) == "yeah";
+            else if (line.StartsWith("boolsetting3="))
+                boolsetting3 = line.Substring(13) == "yeah";
+            //numerical settings
+            else if (line.StartsWith("numsetA="))
+                numsetA = int.Parse(line.Substring(8));
+            else if (line.StartsWith("numsetB="))
+                numsetB = int.Parse(line.Substring(8));
+            else if (line.StartsWith("numsetC="))
+                numsetC = int.Parse(line.Substring(8));
+            //text
+            else if (line.StartsWith("text="))
+                textual = line.Substring(5);
+            else
+                Console.WriteLine("unrecognized parameter " + line);
         }
     }
 }
