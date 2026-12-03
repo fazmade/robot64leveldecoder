@@ -11,12 +11,6 @@ namespace robot64leveldecoder
         public static int decodechar(char character) => characterdigit.IndexOf(character);
         public static char recodechar(int num) => characterdigit[num];
         public static int decode2chars(string twocharacters) => (decodechar(twocharacters[0]) * 64) + decodechar(twocharacters[1]);
-        /*public static uint decode2chars(string twocharacters)
-        {
-            Console.WriteLine(twocharacters);
-            Console.WriteLine((decodechar(twocharacters[0]) * 64) + decodechar(twocharacters[1]));
-            return (decodechar(twocharacters[0]) * 64) + decodechar(twocharacters[1]);
-        }*/
         public static int decodenext1(ref string code)
         {
             int decoded = decodechar(code[0]);
@@ -154,6 +148,7 @@ namespace robot64leveldecoder
             rotx = decodesystem.decodenext1(ref code) * 15;
             roty = decodesystem.decodenext1(ref code) * 15;
             rotz = decodesystem.decodenext1(ref code) * 15;
+            deweirdrotation();
             if (decodesystem.verbose)
                 Console.WriteLine("opt");
             if (objectid == 0)
@@ -251,9 +246,11 @@ namespace robot64leveldecoder
             dabuilder.Append(decodesystem.recode2chars(sclx));
             dabuilder.Append(decodesystem.recode2chars(scly));
             dabuilder.Append(decodesystem.recode2chars(sclz));
+            reweirdrotation();
             dabuilder.Append(decodesystem.recodechar(rotx / 15));
             dabuilder.Append(decodesystem.recodechar(roty / 15));
             dabuilder.Append(decodesystem.recodechar(rotz / 15));
+            deweirdrotation(); //revert it so it doesn't continue if it's already fine (probably better way but idc rn)
             switch (myoptype)
             {
                 case optiontype.noopt:
@@ -329,6 +326,34 @@ namespace robot64leveldecoder
                     break;
             }
             return dabuilder.ToString();
+        }
+        private void deweirdrotation()
+        {
+            if (rotx == 0 && roty == 0 && rotz == 0)
+                return;
+            rotx -= 90; //set upright
+            rotx = realmod360(rotx); //stay inside the rotation
+            if (rotx > 180) //negative rotation, more easily readable
+                rotx -= 360;
+            if (roty > 180)
+                roty -= 360;
+            if (rotz > 180)
+                rotz -= 360;
+        }
+        private void reweirdrotation()
+        {
+            if (rotx == 0 && roty == 0 && rotz == 0)
+                return;
+            rotx += 90; //set rightup
+            rotx = realmod360(rotx); //remove negative numbers
+            roty = realmod360(roty);
+            rotz = realmod360(rotz);
+            if (rotz != 0 && rotx == 0 && roty == 0)
+                roty = 360;
+        }
+        private int realmod360(int num)
+        {
+            return ((num % 360) + 360) % 360;
         }
         public string savetxt()
         {
