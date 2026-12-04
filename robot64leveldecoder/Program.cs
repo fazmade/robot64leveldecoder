@@ -100,7 +100,7 @@ namespace robot64leveldecoder
                         case "help":
                             Console.WriteLine("comnand list:\ndecode: load a rb64 level code\ndecodetxt: load a rb64 level code from a text file\nsavepr6l: save a loaded level in the portable robot 64 level format");
                             Console.WriteLine("d: decode a single number\ndc: decode a single digit\nverbose: toggle printing extra info\nloadpr6l: load a portable robot 64 level file\nrecode: convert a level to a code\nrecodetxt: convert a level to a code and save it to a text file");
-                            Console.WriteLine("pr6ltotxt: load a pr6l file and save the code to a text file\ntxttopr6l: decode a text file with a level code and save it to a pr6l file");
+                            Console.WriteLine("pr6ltotxt: load a pr6l file and save the code to a text file\ntxttopr6l: decode a text file with a level code and save it to a pr6l file\nrotationcheck: debug option; test for differences in rotation");
                             break;
                         case "verbose":
                             decodesystem.verbose = !decodesystem.verbose;
@@ -165,6 +165,10 @@ namespace robot64leveldecoder
                                 File.WriteAllText(parameter, decodesystem.save_pr6l(currentloaded));
                                 Console.WriteLine("wrote data to " + Path.GetFileName(parameter));
                             }
+                            break;
+                        case "rotationcheck":
+                            decodesystem.rotationcheck = !decodesystem.rotationcheck;
+                            Console.WriteLine("rotation check: " + decodesystem.rotationcheck);
                             break;
                         default:
                             Console.WriteLine(inputspl[0] + " not a command bro!");

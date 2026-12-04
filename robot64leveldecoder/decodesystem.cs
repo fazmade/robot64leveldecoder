@@ -35,6 +35,7 @@ namespace robot64leveldecoder
         public static levelobject.optiontype[] scaledtypes;
         public static levelobject.optiontype[] noscale2types;
         public static bool verbose = false;
+        public static bool rotationcheck = false;
         public static a_level decode_level(string code)
         {
             a_level thelevel = new a_level();
@@ -148,7 +149,8 @@ namespace robot64leveldecoder
             rotx = decodesystem.decodenext1(ref code) * 15;
             roty = decodesystem.decodenext1(ref code) * 15;
             rotz = decodesystem.decodenext1(ref code) * 15;
-            deweirdrotation();
+            if (!decodesystem.rotationcheck)
+                deweirdrotation();
             if (decodesystem.verbose)
                 Console.WriteLine("opt");
             if (objectid == 0)
@@ -234,7 +236,8 @@ namespace robot64leveldecoder
                     boolsetting = decodesystem.decodenext2(ref code) != 0;
                     break;
             }
-            //aaaa
+            if (decodesystem.rotationcheck)
+                testweirdrotation();
         }
         public string recode()
         {
@@ -329,8 +332,8 @@ namespace robot64leveldecoder
         }
         private void deweirdrotation()
         {
-            if (rotx == 0 && roty == 0 && rotz == 0)
-                return;
+            if (rotx == 0 && roty == 0)
+                rotx = 90; //that's how the game does it
             rotx -= 90; //set upright
             rotx = realmod360(rotx); //stay inside the rotation
             if (rotx > 180) //negative rotation, more easily readable
@@ -342,14 +345,51 @@ namespace robot64leveldecoder
         }
         private void reweirdrotation()
         {
-            if (rotx == 0 && roty == 0 && rotz == 0)
-                return;
             rotx += 90; //set rightup
             rotx = realmod360(rotx); //remove negative numbers
             roty = realmod360(roty);
             rotz = realmod360(rotz);
-            if (rotz != 0 && rotx == 0 && roty == 0)
+            if (rotx == 0 && roty == 0 && rotz != 0) //prevent rotz from being ignored
                 roty = 360;
+        }
+        private void testweirdrotation()
+        {
+            if (rotx == 0 && roty == 0 && rotz == 0)
+                return;
+            int srotx = rotx; int sroty = roty; int srotz = rotz;
+            deweirdrotation();
+            reweirdrotation();
+            if (srotx != rotx || sroty != roty || srotz != rotz)
+            {
+                Console.WriteLine("~~-+~-~+~-+- FUCKED UP ROTTY! " + objectname);
+                rotx = srotx; roty = sroty; rotz = srotz;
+                Console.WriteLine(rotx + " " + roty + " " + rotz);
+
+                if (rotx == 0 && roty == 0)
+                    rotx = 90; //that's how the game does it
+                Console.WriteLine(rotx);
+
+                rotx -= 90;
+                Console.WriteLine(rotx);
+
+                if (rotx > 180)
+                    rotx -= 360;
+                if (roty > 180)
+                    roty -= 360;
+                if (rotz > 180)
+                    rotz -= 360;
+                Console.WriteLine(rotx + " " + roty + " " + rotz);
+
+                Console.WriteLine("reweird");
+
+                rotx += 90;
+                Console.WriteLine(rotx);
+
+                rotx = realmod360(rotx);
+                roty = realmod360(roty);
+                rotz = realmod360(rotz);
+                Console.WriteLine(rotx + " " + roty + " " + rotz);
+            }
         }
         private int realmod360(int num)
         {
